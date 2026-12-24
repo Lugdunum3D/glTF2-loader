@@ -101,7 +101,7 @@ static void loadScenes(Asset& asset, nlohmann::json& json) {
                 throw MisformattedExceptionNotString("scenes[i][name]");
             }
 
-            asset.scenes[i].name = scenes[i]["name"];
+            asset.scenes[i].name = scenes[i]["name"].get<std::string>();
         }
 
         // nodes
@@ -138,7 +138,7 @@ static void loadMeshes(Asset& asset, nlohmann::json& json) {
                 throw MisformattedExceptionNotString("meshes[i][name]");
             }
 
-            asset.meshes[i].name = meshes[i]["name"];
+            asset.meshes[i].name = meshes[i]["name"].get<std::string>();
         }
 
 
@@ -219,7 +219,7 @@ static void loadNodes(Asset& asset, nlohmann::json& json) {
                 throw MisformattedExceptionNotString("nodes[i][name]");
             }
 
-            asset.nodes[i].name = nodes[i]["name"];
+            asset.nodes[i].name = nodes[i]["name"].get<std::string>();
         }
 
         // camera
@@ -343,7 +343,7 @@ static void loadBuffers(Asset& asset, nlohmann::json& json) {
             if (!buffers[i]["name"].is_string()) {
                 throw MisformattedExceptionNotString("buffers[i][name]");
             }
-            asset.buffers[i].name = buffers[i]["name"];
+            asset.buffers[i].name = buffers[i]["name"].get<std::string>();
         }
 
         // byteLength
@@ -360,7 +360,7 @@ static void loadBuffers(Asset& asset, nlohmann::json& json) {
                 throw MisformattedExceptionNotString("buffers[i][uri]");
             }
 
-            asset.buffers[i].uri = buffers[i]["uri"];
+            asset.buffers[i].uri = buffers[i]["uri"].get<std::string>();
         }
 
         loadBufferData(asset, asset.buffers[i]);
@@ -485,7 +485,7 @@ static void loadBufferViews(Asset& asset, nlohmann::json& json) {
                 throw MisformattedExceptionNotString("bufferViews[i][name]");
             }
 
-            asset.bufferViews[i].name = bufferViews[i]["name"];
+            asset.bufferViews[i].name = bufferViews[i]["name"].get<std::string>();
         }
 
         // buffer
@@ -605,7 +605,7 @@ static void loadMaterials(Asset& asset, nlohmann::json& json) {
                 throw MisformattedExceptionNotString("materials[i][name]");
             }
 
-            asset.materials[i].name = materials[i]["name"];
+            asset.materials[i].name = materials[i]["name"].get<std::string>();
         }
 
         // pbrMetallicRoughness
@@ -798,7 +798,7 @@ static void loadImages(Asset& asset, nlohmann::json& json) {
                 throw MisformattedExceptionNotString("images[i][name]");
             }
 
-            asset.images[i].name = images[i]["name"];
+            asset.images[i].name = images[i]["name"].get<std::string>();
         }
 
         // uri
@@ -817,7 +817,7 @@ static void loadImages(Asset& asset, nlohmann::json& json) {
                 throw MisformattedExceptionNotString("images[i][mimeType]");
             }
 
-            asset.images[i].mimeType = images[i]["mimeType"];
+            asset.images[i].mimeType = images[i]["mimeType"].get<std::string>();
         }
 
         // bufferView
@@ -854,7 +854,7 @@ static void loadSamplers(Asset& asset, nlohmann::json& json) {
                 throw MisformattedExceptionNotString("samplers[i][name]");
             }
 
-            asset.samplers[i].name = samplers[i]["name"];
+            asset.samplers[i].name = samplers[i]["name"].get<std::string>();
         }
 
         // magFilter
@@ -916,7 +916,7 @@ static void loadTextures(Asset& asset, nlohmann::json& json) {
                 throw MisformattedExceptionNotString("textures[i][name]");
             }
 
-            asset.textures[i].name = textures[i]["name"];
+            asset.textures[i].name = textures[i]["name"].get<std::string>();
         }
 
         // sampler
