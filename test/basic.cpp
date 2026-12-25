@@ -1,4 +1,5 @@
 #include <gltf2/glTF2.hpp>
+#include <gltf2/Exceptions.hpp>
 #include <gtest/gtest.h>
 
 using namespace ::testing;
@@ -62,6 +63,8 @@ TEST(Main, Test0) {
     ASSERT_EQ(asset.accessors[0].componentType, gltf2::Accessor::ComponentType::Float);
     ASSERT_EQ(asset.accessors[0].count, 3);
     ASSERT_EQ(asset.accessors[0].type, gltf2::Accessor::Type::Vec3);
+    EXPECT_EQ(asset.accessors[0].min, (std::vector<double>{0, 0, 0}));
+    EXPECT_EQ(asset.accessors[0].max, (std::vector<double>{1, 1, 0}));
 
 
     // BufferViews
@@ -91,4 +94,35 @@ TEST(Main, Test0) {
     for (uint32_t i = 0; i < asset.buffers[0].byteLength; ++i) {
         ASSERT_EQ(asset.buffers[0].data[i], static_cast<char>(data[i]));
     }
+}
+
+TEST(AccessorBounds, PreservesComponentOrderAndPrecision) {
+    const auto asset = gltf2::load("./models/AccessorBounds.gltf");
+    ASSERT_EQ(asset.accessors.size(), 7u);
+    EXPECT_EQ(asset.accessors[0].min, (std::vector<double>{0}));
+    EXPECT_EQ(asset.accessors[0].max, (std::vector<double>{4294967295.0}));
+    EXPECT_EQ(asset.accessors[1].min, (std::vector<double>{-2.5, 0, 3}));
+    EXPECT_EQ(asset.accessors[1].max, (std::vector<double>{-2.5, 4, 8.25}));
+    EXPECT_TRUE(asset.accessors[2].min.empty());
+    EXPECT_EQ(asset.accessors[2].max, (std::vector<double>{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2, 3, 4, 1}));
+    EXPECT_TRUE(asset.accessors[3].min.empty());
+    EXPECT_TRUE(asset.accessors[3].max.empty());
+    EXPECT_EQ(asset.accessors[4].min, (std::vector<double>{0, 64, 128, 255}));
+    EXPECT_TRUE(asset.accessors[4].max.empty());
+    EXPECT_EQ(asset.accessors[5].min.size(), 4u);
+    EXPECT_EQ(asset.accessors[6].max.size(), 9u);
+}
+
+TEST(AccessorBounds, RejectsInvalidArrayShape) {
+    EXPECT_THROW(gltf2::load("./models/BoundNotArray.gltf"), gltf2::MisformattedExceptionNotArray);
+    EXPECT_THROW(gltf2::load("./models/BoundWrongSize.gltf"), gltf2::MisformattedExceptionNotGoodSizeArray);
+}
+
+TEST(AccessorBounds, RejectsInvalidValues) {
+    EXPECT_THROW(gltf2::load("./models/BoundNotNumeric.gltf"), gltf2::MisformattedExceptionNotNumber);
+    EXPECT_THROW(gltf2::load("./models/BoundOverflow.gltf"), gltf2::MisformattedException);
+}
+
+TEST(AccessorBounds, RejectsInvertedComponent) {
+    EXPECT_THROW(gltf2::load("./models/BoundInverted.gltf"), gltf2::MisformattedException);
 }

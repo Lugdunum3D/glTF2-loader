@@ -1,3 +1,4 @@
+#include <cmath>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -367,6 +368,37 @@ static void loadBuffers(Asset& asset, nlohmann::json& json) {
     }
 }
 
+static std::vector<double> readAccessorBound(const nlohmann::json& accessor, uint32_t index,
+                                             const char* property, size_t components) {
+    const auto it = accessor.find(property);
+    if (it == accessor.end()) {
+        return {};
+    }
+
+    const auto& values = *it;
+    const std::string path = "accessors[" + std::to_string(index) + "][" + property + "]";
+    if (!values.is_array()) {
+        throw MisformattedExceptionNotArray(path);
+    }
+    if (values.size() != components) {
+        throw MisformattedExceptionNotGoodSizeArray(path);
+    }
+
+    std::vector<double> bound;
+    bound.reserve(components);
+    for (const auto& value : values) {
+        if (!value.is_number()) {
+            throw MisformattedExceptionNotNumber(path);
+        }
+        const double number = value.get<double>();
+        if (!std::isfinite(number)) {
+            throw MisformattedException(path, "must contain finite numbers");
+        }
+        bound.push_back(number);
+    }
+    return bound;
+}
+
 static void loadAccessors(Asset& asset, nlohmann::json& json) {
     if (json.find("accessors") == json.end()) {
         return;
@@ -441,29 +473,47 @@ static void loadAccessors(Asset& asset, nlohmann::json& json) {
             throw MisformattedExceptionNotString("accessors[i][type]");
         }
 
-        std::string type = accessors[i]["type"].get<std::string>();
+        auto& accessor = asset.accessors[i];
+        const std::string type = accessors[i]["type"].get<std::string>();
+        size_t components;
         if (type == "SCALAR") {
-            asset.accessors[i].type = Accessor::Type::Scalar;
+            accessor.type = Accessor::Type::Scalar;
+            components = 1;
         } else if (type == "VEC2") {
-            asset.accessors[i].type = Accessor::Type::Vec2;
+            accessor.type = Accessor::Type::Vec2;
+            components = 2;
         } else if (type == "VEC3") {
-            asset.accessors[i].type = Accessor::Type::Vec3;
+            accessor.type = Accessor::Type::Vec3;
+            components = 3;
         } else if (type == "VEC4") {
-            asset.accessors[i].type = Accessor::Type::Vec4;
+            accessor.type = Accessor::Type::Vec4;
+            components = 4;
         } else if (type == "MAT2") {
-            asset.accessors[i].type = Accessor::Type::Mat2;
+            accessor.type = Accessor::Type::Mat2;
+            components = 4;
         } else if (type == "MAT3") {
-            asset.accessors[i].type = Accessor::Type::Mat3;
+            accessor.type = Accessor::Type::Mat3;
+            components = 9;
         } else if (type == "MAT4") {
-            asset.accessors[i].type = Accessor::Type::Mat4;
+            accessor.type = Accessor::Type::Mat4;
+            components = 16;
         } else {
             throw MisformattedException("accessors[i][type]", "is not a valid type");
         }
 
+        accessor.min = readAccessorBound(accessors[i], i, "min", components);
+        accessor.max = readAccessorBound(accessors[i], i, "max", components);
+        if (!accessor.min.empty() && !accessor.max.empty()) {
+            for (size_t j = 0; j < components; ++j) {
+                if (accessor.min[j] > accessor.max[j]) {
+                    throw MisformattedException("accessors[" + std::to_string(i) + "][min][" + std::to_string(j) + "]",
+                                                "exceeds the corresponding maximum");
+                }
+            }
+        }
+
         // TODO: accessors[i]["sparse"]
         // TODO: accessors[i]["extensions"]
-        // TODO: accessors[i]["min"]
-        // TODO: accessors[i]["max"]
     }
 }
 

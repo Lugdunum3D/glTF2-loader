@@ -215,7 +215,12 @@ struct Accessor {
         Mat4
     } type;
 
-    // max / min / sparse
+    // Per-component bounds in the stored component type, before normalization.
+    // An empty vector means that the corresponding property was omitted.
+    std::vector<double> min;
+    std::vector<double> max;
+
+    // sparse
     // extensions / extras
 };
 
