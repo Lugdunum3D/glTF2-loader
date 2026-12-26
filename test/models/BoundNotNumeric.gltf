@@ -1,0 +1,6 @@
+{
+  "asset": { "version": "2.0" },
+  "accessors": [
+    { "componentType": 5126, "count": 1, "type": "VEC3", "max": [1, "2", 3] }
+  ]
+}

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.1)
+cmake_minimum_required(VERSION 3.25)
 
 # project name
 project(test)
@@ -9,14 +9,10 @@ include_directories(${CMAKE_SOURCE_DIR}/include)
 include_directories(${PROJECT_SOURCE_DIR})
 
 # Find gtest
-find_package(GTest)
-
-include_directories(${GTEST_INCLUDE_DIRS})
-
-find_package(Threads REQUIRED)
+find_package(GTest REQUIRED)
 
 if(NOT DEFINED TEST_OUTPUT)
-    set(TEST_OUTPUT ".")
+    set(TEST_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}")
 endif()
 
 set(target runUnitTests)
@@ -44,6 +40,8 @@ if (MSVC)
     target_compile_options(${target} PUBLIC /MP)
 endif()
 
-target_link_libraries(${target} gltf2-loader ${GTEST_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+target_link_libraries(${target} PRIVATE gltf2-loader GTest::gtest)
 
-add_test(NAME ${name}UnitTests COMMAND ${target} --gtest_output=xml:${TEST_OUTPUT}/${name}UnitTests.xml)
+# Read the model fixtures directly so changes do not require reconfiguring CMake.
+add_test(NAME UnitTests COMMAND ${target} --gtest_output=xml:${TEST_OUTPUT}/UnitTests.xml
+         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
