@@ -4,6 +4,18 @@
 
 using namespace ::testing;
 
+TEST(Materials, PreservesTextureFactorsAndDefaults) {
+    const auto asset = gltf2::load("./models/TextureFactors.gltf");
+    ASSERT_EQ(asset.materials.size(), 3u);
+    EXPECT_EQ(asset.materials[0].normalTexture.texCoord, 1);
+    EXPECT_FLOAT_EQ(asset.materials[0].normalTexture.scale, 0.25f);
+    EXPECT_FLOAT_EQ(asset.materials[0].occlusionTexture.strength, 0.75f);
+    EXPECT_FLOAT_EQ(asset.materials[1].normalTexture.scale, 1.f);
+    EXPECT_FLOAT_EQ(asset.materials[1].occlusionTexture.strength, 1.f);
+    EXPECT_FLOAT_EQ(asset.materials[2].normalTexture.scale, 0.f);
+    EXPECT_FLOAT_EQ(asset.materials[2].occlusionTexture.strength, 0.f);
+}
+
 TEST(Main, Test0) {
     gltf2::Asset asset = gltf2::load("./models/TriangleWithoutIndices.gltf");
 
