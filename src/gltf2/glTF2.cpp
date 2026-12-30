@@ -721,6 +721,7 @@ static void loadMaterials(Asset& asset, nlohmann::json& json) {
                 if (!materials[i]["normalTexture"]["scale"].is_number()) {
                     throw MisformattedExceptionNotNumber("materials[i][normalTexture][scale]");
                 }
+                asset.materials[i].normalTexture.scale = materials[i]["normalTexture"]["scale"].get<float>();
             }
         }
 
@@ -728,11 +729,12 @@ static void loadMaterials(Asset& asset, nlohmann::json& json) {
         if (materials[i].find("occlusionTexture") != materials[i].end()) {
             loadTextureInfo(asset.materials[i].occlusionTexture, materials[i]["occlusionTexture"]);
 
-            // scale
+            // strength
             if (materials[i]["occlusionTexture"].find("strength") != materials[i]["occlusionTexture"].end()) {
                 if (!materials[i]["occlusionTexture"]["strength"].is_number()) {
                     throw MisformattedExceptionNotNumber("materials[i][occlusionTexture][strength]");
                 }
+                asset.materials[i].occlusionTexture.strength = materials[i]["occlusionTexture"]["strength"].get<float>();
             }
         }
 

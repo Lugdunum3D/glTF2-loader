@@ -1,0 +1,19 @@
+{
+  "asset": { "version": "2.0" },
+  "images": [{ "uri": "map.png" }],
+  "textures": [{ "source": 0 }],
+  "materials": [
+    {
+      "normalTexture": { "index": 0, "texCoord": 1, "scale": 0.25 },
+      "occlusionTexture": { "index": 0, "strength": 0.75 }
+    },
+    {
+      "normalTexture": { "index": 0 },
+      "occlusionTexture": { "index": 0 }
+    },
+    {
+      "normalTexture": { "index": 0, "scale": 0 },
+      "occlusionTexture": { "index": 0, "strength": 0 }
+    }
+  ]
+}
